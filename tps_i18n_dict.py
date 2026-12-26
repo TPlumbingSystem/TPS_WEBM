@@ -201,3 +201,10 @@ FRAG = [
     ["Depósitos de planície de maré arenosos", "Sandy tidal-flat deposits"], ["Gnaisses Granulíticos", "Granulitic Gneisses"],
     ["Granito ", "Granite "], ["rítmica", "rhythmic"], ["pelítica", "pelitic"],
 ]
+
+# --- Webmap: barra reorganizada e legenda recolhivel ---
+DICT.update({
+    "Limpar": "Clear", "Desliga todas as camadas": "Turns all layers off", "Mostra ou esconde a legenda": "Shows or hides the legend",
+    "Recolhe ou expande a legenda": "Collapses or expands the legend", "clique nos itens p/ ligar/desligar": "click items to toggle",
+})
+DICT.setdefault("Legenda", "Legend")

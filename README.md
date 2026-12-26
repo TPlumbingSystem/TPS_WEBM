@@ -111,3 +111,7 @@ A **Caroline Müller**, pelos dados de laboratório do LABLAM/UFSC, produzidos c
 
 **Afonso Henrique de Jesus** — Mestrado em Geologia, Universidade Federal de Santa Catarina (UFSC).
 Projeto: *Architecture and Geochemical Evolution of the Taió Intrusive Plumbing System* (Taió, SC — Bacia do Paraná).
+
+## Barra e legenda (reorganizadas)
+
+Barra com Mapa base, Vista (com ligar/desligar da legenda e "Limpar" camadas) e as camadas separadas em **Taió** e **Regional**. A legenda tem fundo na cor da identidade (azul-marinho), cabeçalho que recolhe e expande, e amostras de área, linha e ponto.

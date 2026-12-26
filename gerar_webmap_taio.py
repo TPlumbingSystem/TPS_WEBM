@@ -498,6 +498,9 @@ def main():
   #barra-ferramentas h1 {{ font-size: 15px; margin: 0 8px 0 0; white-space: nowrap; }}
   #barra-ferramentas h1 b {{ color: {MARCA_ROXO}; }}
   #barra-ferramentas .grupo {{ display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }}
+  #barra-ferramentas button:hover, #barra-ferramentas select:hover {{ border-color: #FFFFFF; }}
+  #barra-ferramentas button.discreto {{ border-color: rgba(241,245,249,0.35); opacity: .85; }}
+  #barra-ferramentas .contagem {{ opacity: .6; font-size: 10px; }}
   #barra-ferramentas label {{ opacity: .7; text-transform: uppercase; font-size: 10px; letter-spacing: .06em; }}
   #barra-ferramentas button, #barra-ferramentas select {{
     background: {MARCA_NAVY}; color: {MARCA_CINZA_CLARO}; border: 1px solid {MARCA_ROXO}; border-radius: 5px;
@@ -511,11 +514,16 @@ def main():
   .leaflet-control-layers {{ background: {MARCA_ROXO_ESCURO} !important; color: {MARCA_CINZA_CLARO}; border: 1px solid {MARCA_ROXO} !important; }}
   .leaflet-control-layers-toggle {{ filter: invert(1); }}
   #legenda {{
-    background: rgba(45,10,74,0.92); color: {MARCA_CINZA_CLARO}; border: 1px solid {MARCA_ROXO};
-    border-radius: 6px; padding: 8px 10px; font-size: 11px; max-width: 230px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.4); display: flex; flex-direction: column;
+    background: rgba(7,23,41,0.94); color: {MARCA_CINZA_CLARO}; border: 1px solid {MARCA_ROXO};
+    border-radius: 8px; padding: 8px 10px; font-size: 11px; width: 240px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.5); display: flex; flex-direction: column;
   }}
-  #legenda h4 {{ margin: 0 0 4px 0; font-size: 11px; color: {MARCA_ROXO}; text-transform: uppercase; letter-spacing: 0.03em; flex-shrink: 0; }}
+  #legenda h4 {{ margin: 0 0 6px 0; padding-bottom: 5px; border-bottom: 1px solid rgba(19,187,230,0.35); font-size: 11px; color: {MARCA_ROXO}; text-transform: uppercase;
+                 letter-spacing: 0.05em; flex-shrink: 0; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; user-select: none; }}
+  #legenda h4 small {{ text-transform: none; letter-spacing: 0; opacity: .6; font-weight: 400; }}
+  #legenda.recolhida .legenda-corpo {{ display: none; }}
+  #legenda.recolhida h4 {{ margin: 0; padding: 0; border: 0; }}
+  #legenda .fundo-item {{ display: inline-block; }}
   #legenda .legenda-corpo {{ overflow-y: auto; max-height: calc(100vh - 150px); padding-right: 4px; }}
   #legenda .legenda-corpo::-webkit-scrollbar {{ width: 6px; }}
   #legenda .legenda-corpo::-webkit-scrollbar-track {{ background: transparent; }}
@@ -537,8 +545,8 @@ def main():
   #legenda .item.item-inativa {{ opacity: 0.4; text-decoration: line-through; }}
   #legenda .item .marca-item {{ font-size: 9px; width: 10px; flex-shrink: 0; text-align: center; }}
   #legenda .amostra {{ width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.5); }}
-  #legenda .amostra.linha {{ width: 14px; height: 3px; border-radius: 0; border: none; }}
-  #legenda .amostra.area {{ border-radius: 2px; }}
+  #legenda .amostra.linha {{ width: 16px; height: 3px; border-radius: 1px; border: none; }}
+  #legenda .amostra.area {{ width: 14px; height: 10px; border-radius: 2px; border: 1px solid rgba(255,255,255,0.45); }}
   footer {{
     position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); z-index: 1000;
     font-size: 10px; color: {MARCA_CINZA_CLARO}; opacity: 0.6; pointer-events: none;
@@ -774,6 +782,7 @@ def main():
         ['Geoquímica', ['Geoquímica (Alto/Baixo-Ti)']], ['Estrutural', ['Dados estruturais']],
         ['OSM', ['Rios', 'Estradas', 'Localidades']],
     ];
+    var CAMADAS_TAIO = ['Campo', 'Geologia Taió', 'Sill/Dique', 'Geoquímica', 'Estrutural'];
     var botoesCamadas = GRUPOS_CAMADAS.map(function(g) {
         var nomes = g[1].filter(function(n) { return overlays[n]; });
         var b = el('button', { textContent: g[0] });
@@ -785,11 +794,26 @@ def main():
         b._nomes = nomes;
         return b;
     });
-    grupoBarra('Camadas', botoesCamadas);
+    var porRotulo = {};
+    botoesCamadas.forEach(function(b) { porRotulo[b.textContent] = b; });
+    var btnLimpar = el('button', { textContent: 'Limpar', className: 'discreto', title: 'Desliga todas as camadas' });
+    btnLimpar.onclick = function() {
+        Object.keys(overlays).forEach(function(n) { if (map.hasLayer(overlays[n])) map.removeLayer(overlays[n]); });
+        atualizarLegenda();
+    };
+    var btnLegenda = el('button', { textContent: 'Legenda', title: 'Mostra ou esconde a legenda' });
+    btnLegenda.onclick = function() {
+        var d = legendaControl._div; d.style.display = d.style.display === 'none' ? '' : 'none';
+        btnLegenda.classList.toggle('ativo', d.style.display !== 'none');
+    };
+    btnLegenda.classList.add('ativo');
     grupoBarra('Vista', [
         el('button', { textContent: 'Área de Taió', onclick: function() { map.fitBounds(BOUNDS_TAIO); } }),
         el('button', { textContent: 'Panorama regional', onclick: function() { map.fitBounds(BOUNDS_PANORAMA); } }),
+        btnLegenda, btnLimpar,
     ]);
+    grupoBarra('Taió', CAMADAS_TAIO.map(function(r) { return porRotulo[r]; }));
+    grupoBarra('Regional', botoesCamadas.filter(function(b) { return CAMADAS_TAIO.indexOf(b.textContent) < 0; }));
     function sincronizarBarra() {
         botoesCamadas.forEach(function(b) {
             b.classList.toggle('ativo', b._nomes.some(function(n) { return map.hasLayer(overlays[n]); }));
@@ -827,6 +851,7 @@ def main():
         return lista.some(function(l) { return grupo.hasLayer(l); });
     }
 
+    var legendaRecolhida = false;
     function atualizarLegenda() {
         sincronizarBarra();
         var corpo = '';
@@ -846,7 +871,9 @@ def main():
             });
             corpo += '</div>';
         });
-        legendaControl._div.innerHTML = '<h4>Legenda (clique p/ ligar/desligar)</h4><div class="legenda-corpo">' + corpo + '</div>';
+        legendaControl._div.innerHTML = '<h4 id="leg-cab" title="Recolhe ou expande a legenda"><span>Legenda <small>clique nos itens p/ ligar/desligar</small></span><span id="leg-seta">' + (legendaRecolhida ? '&#9656;' : '&#9662;') + '</span></h4><div class="legenda-corpo">' + corpo + '</div>';
+        legendaControl._div.classList.toggle('recolhida', legendaRecolhida);
+        document.getElementById('leg-cab').addEventListener('click', function() { legendaRecolhida = !legendaRecolhida; atualizarLegenda(); });
 
         legendaControl._div.querySelectorAll('.secao-titulo').forEach(function(el) {
             el.addEventListener('click', function() {
