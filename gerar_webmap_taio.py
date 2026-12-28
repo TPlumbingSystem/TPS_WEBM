@@ -482,10 +482,8 @@ def main():
 <link rel="shortcut icon" href="assets/favicon.ico?v=2">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 <title>Webmap Taió — Sistema Alimentador</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>__LEAFLET_CSS__</style>
+<script>__LEAFLET_JS__</script>
 <style>
   * {{ box-sizing: border-box; }}
   html, body {{ margin: 0; height: 100%; font-family: {MARCA_FONTE}; background: {MARCA_NAVY}; }}
@@ -913,6 +911,8 @@ def main():
 </html>
 """
 
+    _lf = Path(__file__).parent / "vendor" / "leaflet"   # Leaflet 1.9.4 local: a pagina nao depende de rede
+    html = html.replace("__LEAFLET_CSS__", (_lf / "leaflet.css").read_text(encoding="utf-8")).replace("__LEAFLET_JS__", (_lf / "leaflet.js").read_text(encoding="utf-8"))
     OUT_HTML.write_text(html, encoding="utf-8")
     sys.path.insert(0, str(Path(__file__).parent)) if 'sys' in globals() else __import__('sys').path.insert(0, str(Path(__file__).parent))
     import tps_i18n  # botao de idioma (PT/EN) e volta ao hub

@@ -115,3 +115,7 @@ Projeto: *Architecture and Geochemical Evolution of the Taió Intrusive Plumbing
 ## Barra e legenda (reorganizadas)
 
 Barra com Mapa base, Vista (com ligar/desligar da legenda e "Limpar" camadas) e as camadas separadas em **Taió** e **Regional**. A legenda tem fundo na cor da identidade (azul-marinho), cabeçalho que recolhe e expande, e amostras de área, linha e ponto.
+
+### Leaflet local
+
+O Leaflet 1.9.4 (licença BSD-2) fica em `vendor/leaflet/` e é embutido no HTML ao gerar a página; ela não carrega mais nada do `unpkg.com`. Só o mapa-base (satélite, relevo) usa rede e continua opcional.
