@@ -473,6 +473,7 @@ def main():
         legenda_data["Localidades"] = {"tipo": "ponto", "itens": [{"cor": MARCA_ROXO, "label": "Localidade"}]}
 
     print("Montando HTML final...")
+    UX_CORES = (Path(__file__).parent / "ux_cores.css").read_text(encoding="utf-8").replace(".grupo[class", "#barra-ferramentas .grupo[class").replace(".grupo.c-link", "#barra-ferramentas .grupo.c-link")
     html = f"""<!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -505,6 +506,8 @@ def main():
     padding: 4px 9px; font: inherit; cursor: pointer;
   }}
   #barra-ferramentas button.ativo {{ background: {MARCA_ROXO}; color: {MARCA_NAVY}; }}
+  #barra-ferramentas button, #barra-ferramentas select {{ min-height: 28px; min-width: 28px; }}
+  {UX_CORES}
   #logo-barra {{ position: fixed; top: 8px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: 2px solid {MARCA_ROXO}; z-index: 1100; }}
   .leaflet-popup-content-wrapper {{ background: {MARCA_ROXO_ESCURO}; color: {MARCA_CINZA_CLARO}; border: 1px solid {MARCA_ROXO}; }}
   .leaflet-popup-tip {{ background: {MARCA_ROXO_ESCURO}; }}
@@ -755,8 +758,8 @@ def main():
     var BOUNDS_PANORAMA = """ + json.dumps(bounds_panorama) + """;
     var barra = document.getElementById('barra-ferramentas');
     function el(tag, props) { var e = document.createElement(tag); Object.assign(e, props || {}); return e; }
-    function grupoBarra(rotulo, itens) {
-        var g = el('div', { className: 'grupo' });
+    function grupoBarra(rotulo, itens, cat) {
+        var g = el('div', { className: 'grupo' + (cat ? ' c-' + cat : '') });
         g.appendChild(el('label', { textContent: rotulo }));
         itens.forEach(function(i) { g.appendChild(i); });
         barra.appendChild(g);
@@ -772,7 +775,7 @@ def main():
         baseAtual.bringToBack && baseAtual.bringToBack();
         atualizarLegenda();
     };
-    grupoBarra('Mapa base', [selBase]);
+    grupoBarra('Fundo', [selBase], 'fundo');
     var GRUPOS_CAMADAS = [
         ['Campo', ['Pontos de campo']], ['Geologia Taió', ['Mapa geológico atualizado']], ['Sill/Dique', ['Sill/Dique']],
         ['Geologia SC', ['Geologia regional (CPRM SC)']], ['Lineam. satélite', ['Lineamentos (satélite)']],
@@ -805,13 +808,13 @@ def main():
         btnLegenda.classList.toggle('ativo', d.style.display !== 'none');
     };
     btnLegenda.classList.add('ativo');
-    grupoBarra('Vista', [
+    grupoBarra('Taió', CAMADAS_TAIO.map(function(r) { return porRotulo[r]; }), 'camadas');
+    grupoBarra('Regional', botoesCamadas.filter(function(b) { return CAMADAS_TAIO.indexOf(b.textContent) < 0; }).concat([btnLimpar]), 'camadas');
+    grupoBarra('Câmera', [
         el('button', { textContent: 'Área de Taió', onclick: function() { map.fitBounds(BOUNDS_TAIO); } }),
         el('button', { textContent: 'Panorama regional', onclick: function() { map.fitBounds(BOUNDS_PANORAMA); } }),
-        btnLegenda, btnLimpar,
-    ]);
-    grupoBarra('Taió', CAMADAS_TAIO.map(function(r) { return porRotulo[r]; }));
-    grupoBarra('Regional', botoesCamadas.filter(function(b) { return CAMADAS_TAIO.indexOf(b.textContent) < 0; }));
+    ], 'camera');
+    grupoBarra('Painel', [btnLegenda], 'analise');
     function sincronizarBarra() {
         botoesCamadas.forEach(function(b) {
             b.classList.toggle('ativo', b._nomes.some(function(n) { return map.hasLayer(overlays[n]); }));
