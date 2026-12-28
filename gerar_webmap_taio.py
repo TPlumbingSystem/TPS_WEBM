@@ -515,6 +515,7 @@ def main():
   body.claro #barra-ferramentas button, body.claro #barra-ferramentas select {{ background: #F4F6FA; color: {MARCA_NAVY}; }}
   body.claro .leaflet-popup-content-wrapper, body.claro .leaflet-control-layers {{ background: #FFFFFF !important; color: {MARCA_NAVY}; border-color: #0a7fa3 !important; }}
   body.claro .leaflet-popup-tip {{ background: #FFFFFF; }}
+  .leaflet-control-attribution a {{ display: inline-block; padding: 7px 0; margin: -7px 0; }}
   body.claro .leaflet-control-layers-toggle {{ filter: none; }}
   body.claro #legenda {{ background: rgba(255,255,255,0.95); color: {MARCA_NAVY}; border-color: #0a7fa3; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }}
   body.claro #legenda h4 {{ color: #0a7fa3; }}
@@ -666,8 +667,8 @@ def main():
         pointToLayer: function(f, latlng) {{
             return L.marker(latlng, {{
                 icon: L.divIcon({{
-                    className: '', iconSize: [16, 16], iconAnchor: [8, 8],
-                    html: '<div style="color:' + f.properties.cor + ';font-size:16px;line-height:16px;text-shadow:0 0 3px #000,0 0 3px #000;">&#9650;</div>',
+                    className: '', iconSize: [28, 28], iconAnchor: [14, 14],
+                    html: '<div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:' + f.properties.cor + ';font-size:16px;line-height:16px;text-shadow:0 0 3px #000,0 0 3px #000;">&#9650;</div>',
                 }}),
             }});
         }},
@@ -716,8 +717,8 @@ def main():
         pointToLayer: function(f, latlng) {{
             return L.marker(latlng, {{
                 icon: L.divIcon({{
-                    className: '', html: '<div style="color:{MARCA_ROXO};font-size:20px;text-shadow:0 0 3px black;">&#9660;</div>',
-                    iconSize: [20, 20], iconAnchor: [10, 10],
+                    className: '', html: '<div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:{MARCA_ROXO};font-size:20px;text-shadow:0 0 3px black;">&#9660;</div>',
+                    iconSize: [28, 28], iconAnchor: [14, 14],
                 }}),
             }});
         }},
