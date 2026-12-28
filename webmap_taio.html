@@ -720,6 +720,16 @@ body.claro .c-camadas { --c:#0a7fa3; } body.claro .c-fundo { --c:#6a56d6; } body
 body.claro .c-corte { --c:#c2336f; } body.claro .c-tempo { --c:#b36b00; } body.claro .c-analise { --c:#3a4a5c; } body.claro .c-link { --c:#5b6b7c; }
 body.claro #barra-ferramentas .grupo[class*="c-"] button.ativo { color:#fff; }
 
+  /* Tema claro (body.claro): so aparencia; o mapa-base continua o escolhido em "Fundo". */
+  body.claro, body.claro #map { background: #F4F6FA; }
+  body.claro #barra-ferramentas { background: #FFFFFF; color: #071729; border-bottom-color: #0a7fa3; }
+  body.claro #barra-ferramentas h1 b { color: #0a7fa3; }
+  body.claro #barra-ferramentas button, body.claro #barra-ferramentas select { background: #F4F6FA; color: #071729; }
+  body.claro .leaflet-popup-content-wrapper, body.claro .leaflet-control-layers { background: #FFFFFF !important; color: #071729; border-color: #0a7fa3 !important; }
+  body.claro .leaflet-popup-tip { background: #FFFFFF; }
+  body.claro .leaflet-control-layers-toggle { filter: none; }
+  body.claro #legenda { background: rgba(255,255,255,0.95); color: #071729; border-color: #0a7fa3; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+  body.claro #legenda h4 { color: #0a7fa3; }
   #logo-barra { position: fixed; top: 8px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #13BBE6; z-index: 1100; }
   .leaflet-popup-content-wrapper { background: #0C2945; color: #F1F5F9; border: 1px solid #13BBE6; }
   .leaflet-popup-tip { background: #0C2945; }
@@ -973,6 +983,13 @@ body.claro #barra-ferramentas .grupo[class*="c-"] button.ativo { color:#fff; }
         atualizarLegenda();
     };
     grupoBarra('Fundo', [selBase], 'fundo');
+    var btnEsc = el('button', { textContent: 'Escuro', className: 'ativo' }), btnCla = el('button', { textContent: 'Claro' });
+    function irParaTema(claro) {
+        document.body.classList.toggle('claro', claro);
+        btnEsc.classList.toggle('ativo', !claro); btnCla.classList.toggle('ativo', claro);
+    }
+    btnEsc.onclick = function() { irParaTema(false); }; btnCla.onclick = function() { irParaTema(true); };
+    grupoBarra('Tema', [btnEsc, btnCla], 'fundo');
     var GRUPOS_CAMADAS = [
         ['Campo', ['Pontos de campo']], ['Geologia Taió', ['Mapa geológico atualizado']], ['Sill/Dique', ['Sill/Dique']],
         ['Geologia SC', ['Geologia regional (CPRM SC)']], ['Lineam. satélite', ['Lineamentos (satélite)']],

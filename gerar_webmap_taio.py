@@ -508,6 +508,16 @@ def main():
   #barra-ferramentas button.ativo {{ background: {MARCA_ROXO}; color: {MARCA_NAVY}; }}
   #barra-ferramentas button, #barra-ferramentas select {{ min-height: 28px; min-width: 28px; }}
   {UX_CORES}
+  /* Tema claro (body.claro): so aparencia; o mapa-base continua o escolhido em "Fundo". */
+  body.claro, body.claro #map {{ background: #F4F6FA; }}
+  body.claro #barra-ferramentas {{ background: #FFFFFF; color: {MARCA_NAVY}; border-bottom-color: #0a7fa3; }}
+  body.claro #barra-ferramentas h1 b {{ color: #0a7fa3; }}
+  body.claro #barra-ferramentas button, body.claro #barra-ferramentas select {{ background: #F4F6FA; color: {MARCA_NAVY}; }}
+  body.claro .leaflet-popup-content-wrapper, body.claro .leaflet-control-layers {{ background: #FFFFFF !important; color: {MARCA_NAVY}; border-color: #0a7fa3 !important; }}
+  body.claro .leaflet-popup-tip {{ background: #FFFFFF; }}
+  body.claro .leaflet-control-layers-toggle {{ filter: none; }}
+  body.claro #legenda {{ background: rgba(255,255,255,0.95); color: {MARCA_NAVY}; border-color: #0a7fa3; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }}
+  body.claro #legenda h4 {{ color: #0a7fa3; }}
   #logo-barra {{ position: fixed; top: 8px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: 2px solid {MARCA_ROXO}; z-index: 1100; }}
   .leaflet-popup-content-wrapper {{ background: {MARCA_ROXO_ESCURO}; color: {MARCA_CINZA_CLARO}; border: 1px solid {MARCA_ROXO}; }}
   .leaflet-popup-tip {{ background: {MARCA_ROXO_ESCURO}; }}
@@ -776,6 +786,13 @@ def main():
         atualizarLegenda();
     };
     grupoBarra('Fundo', [selBase], 'fundo');
+    var btnEsc = el('button', { textContent: 'Escuro', className: 'ativo' }), btnCla = el('button', { textContent: 'Claro' });
+    function irParaTema(claro) {
+        document.body.classList.toggle('claro', claro);
+        btnEsc.classList.toggle('ativo', !claro); btnCla.classList.toggle('ativo', claro);
+    }
+    btnEsc.onclick = function() { irParaTema(false); }; btnCla.onclick = function() { irParaTema(true); };
+    grupoBarra('Tema', [btnEsc, btnCla], 'fundo');
     var GRUPOS_CAMADAS = [
         ['Campo', ['Pontos de campo']], ['Geologia Taió', ['Mapa geológico atualizado']], ['Sill/Dique', ['Sill/Dique']],
         ['Geologia SC', ['Geologia regional (CPRM SC)']], ['Lineam. satélite', ['Lineamentos (satélite)']],
